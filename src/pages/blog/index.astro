@@ -1,15 +1,19 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import { getPublishedPosts } from '../../lib/notion';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+let posts: Awaited<ReturnType<typeof getPublishedPosts>> = [];
+let loadError: string | null = null;
+try {
+	posts = await getPublishedPosts();
+} catch (err) {
+	console.error('[blog] failed to load posts from Notion:', err);
+	loadError = err instanceof Error ? err.message : 'Failed to load posts.';
+}
 ---
 
 <!doctype html>
@@ -24,26 +28,49 @@ const posts = (await getCollection('blog')).sort(
 				<h1>Writing</h1>
 				<p>Thoughts, notes, and longer-form pieces.</p>
 			</header>
-			<ul class="posts">
-				{posts.map((post) => (
-					<li>
-						<a href={`/blog/${post.id}/`}>
-							{post.data.heroImage && (
-								<div class="thumb">
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
+
+			{loadError ? (
+				<div class="state-msg error">
+					<strong>Couldn't reach Notion.</strong>
+					<span>{loadError}</span>
+				</div>
+			) : posts.length === 0 ? (
+				<div class="state-msg empty">
+					<strong>No posts yet.</strong>
+					<span>Posts will appear here once published.</span>
+				</div>
+			) : (
+				<ul class="posts">
+					{posts.map((post, i) => (
+						<li class:list={[{ featured: i === 0 }]}>
+							<a href={`/blog/${post.slug}/`}>
+								{post.cover && (
+									<div class="thumb">
+										<img src={post.cover} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+									</div>
+								)}
+								<div class="meta">
+									{post.pubDate && <FormattedDate date={post.pubDate} />}
+									{post.wordCount != null && (
+										<>
+											<span class="dot">·</span>
+											<span>{post.wordCount} words</span>
+										</>
+									)}
 								</div>
-							)}
-							<div class="meta">
-								<FormattedDate date={post.data.pubDate} />
-							</div>
-							<h2 class="title">{post.data.title}</h2>
-							{post.data.description && (
-								<p class="description">{post.data.description}</p>
-							)}
-						</a>
-					</li>
-				))}
-			</ul>
+								<h2 class="title">{post.title}</h2>
+								{post.tags.length > 0 && (
+									<ul class="tags" aria-label="Tags">
+										{post.tags.map((tag) => (
+											<li>{tag}</li>
+										))}
+									</ul>
+								)}
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
 		</main>
 		<Footer />
 	</body>
@@ -70,6 +97,30 @@ const posts = (await getCollection('blog')).sort(
 		font-size: 1.05rem;
 	}
 
+	.state-msg {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 1.25rem 1.5rem;
+		border: 1px solid rgb(var(--border));
+		border-radius: 12px;
+		background-color: rgb(var(--surface));
+	}
+
+	.state-msg.error {
+		border-left: 3px solid rgb(var(--accent));
+	}
+
+	.state-msg strong {
+		color: rgb(var(--black));
+		font-weight: 600;
+	}
+
+	.state-msg span {
+		color: rgb(var(--gray));
+		font-size: 0.95rem;
+	}
+
 	.posts {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -79,15 +130,15 @@ const posts = (await getCollection('blog')).sort(
 		margin: 0;
 	}
 
-	.posts > li:first-child {
+	.posts > li.featured {
 		grid-column: 1 / -1;
 	}
 
-	.posts > li:first-child .title {
+	.posts > li.featured .title {
 		font-size: 2.074em;
 	}
 
-	.posts > li:first-child .thumb img {
+	.posts > li.featured .thumb img {
 		aspect-ratio: 21 / 9;
 	}
 
@@ -102,6 +153,7 @@ const posts = (await getCollection('blog')).sort(
 		border-radius: 12px;
 		margin-bottom: 1rem;
 		border: 1px solid rgb(var(--border));
+		background-color: rgb(var(--gray-lighter));
 	}
 
 	.thumb img {
@@ -114,24 +166,43 @@ const posts = (await getCollection('blog')).sort(
 	}
 
 	.meta {
+		display: flex;
+		gap: 0.5rem;
 		color: rgb(var(--gray));
 		font-size: 0.875rem;
 		margin-bottom: 0.5rem;
 	}
 
+	.meta .dot {
+		opacity: 0.5;
+	}
+
 	.title {
-		margin: 0 0 0.5rem 0;
+		margin: 0 0 0.75rem 0;
 		font-size: 1.44em;
 		line-height: 1.2;
 		color: rgb(var(--black));
 		transition: color 0.15s ease;
 	}
 
-	.description {
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+		padding: 0;
 		margin: 0;
+	}
+
+	.tags li {
+		padding: 0.15rem 0.55rem;
+		border: 1px solid rgb(var(--border));
+		border-radius: 999px;
 		color: rgb(var(--gray));
-		font-size: 0.95rem;
-		line-height: 1.5;
+		font-size: 0.75rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
 	}
 
 	.posts a:hover .title {
@@ -148,7 +219,7 @@ const posts = (await getCollection('blog')).sort(
 			gap: 2rem;
 		}
 
-		.posts > li:first-child .title {
+		.posts > li.featured .title {
 			font-size: 1.6em;
 		}
 	}

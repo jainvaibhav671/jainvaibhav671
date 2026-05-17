@@ -1,25 +1,43 @@
 ---
-// Import the global.css file here so that it is included on
-// all pages through the use of the <BaseHead /> component.
 import "../styles/global.css";
 import type { ImageMetadata } from "astro";
 import Unfont from "unplugin-fonts/astro/component.astro";
 import FallbackImage from "../assets/blog-placeholder-1.jpg";
 import { SITE_TITLE } from "../consts";
 import { Font } from "astro:assets";
-
 import { SEO } from "astro-seo";
-import { ThemeScript } from 'astro-theme-toggle/components';
+import { ThemeScript } from "astro-theme-toggle/components";
 
 interface Props {
     title: string;
     description: string;
-    image?: ImageMetadata;
+    image?: ImageMetadata | string;
+    article?: boolean;
+    publishedTime?: Date | null;
+    tags?: string[];
+    author?: string | null;
 }
+
+const {
+    title,
+    description,
+    image,
+    article = false,
+    publishedTime,
+    tags = [],
+    author,
+} = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = FallbackImage } = Astro.props;
+function resolveImage(img: Props["image"]): string {
+    if (!img) return new URL(FallbackImage.src, Astro.url).toString();
+    if (typeof img === "string") return img;
+    return new URL(img.src, Astro.url).toString();
+}
+
+const imageUrl = resolveImage(image);
+const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 ---
 
 <!-- Global Metadata -->
@@ -38,53 +56,46 @@ const { title, description, image = FallbackImage } = Astro.props;
 
 <ThemeScript />
 <Unfont />
-<SEO
-      title="Vaibhav Jain"
-      description="Building new age apps"
-      openGraph={{
-        basic: {
-          title: "Vaibhav Jain",
-          type: "A type.",
-          image: "https://user-images.githubusercontent.com/5182256/131216951-8f74f425-f775-463d-a11b-0e01ad9fce8d.png",
-        }
-      }}
-      twitter={{
-        creator: "@jainvaibhav671"
-      }}
-      extend={{
-        // extending the default link tags
-        link: [{ rel: "icon", href: "/favicon.ico" }],
-        // extending the default meta tags
-        meta: [
-          {
-            name: "twitter:image",
-            content: "https://user-images.githubusercontent.com/5182256/131216951-8f74f425-f775-463d-a11b-0e01ad9fce8d.png",
-          },
-          { name: "twitter:title", content: "Vaibhav Jain" },
-          { name: "twitter:description", content: "Software Developer" },
-        ],
-      }}
-    />
 <Font cssVariable="--font-atkinson" preload />
 
-<!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
-
-<!-- Primary Meta Tags -->
-<title>{title}</title>
-<meta name="title" content={title} />
-<meta name="description" content={description} />
-
-<!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image.src, Astro.url)} />
-
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image.src, Astro.url)} />
+<SEO
+    title={fullTitle}
+    description={description}
+    canonical={canonicalURL.toString()}
+    openGraph={{
+        basic: {
+            title: fullTitle,
+            type: article ? "article" : "website",
+            image: imageUrl,
+            url: canonicalURL.toString(),
+        },
+        optional: {
+            description,
+            siteName: SITE_TITLE,
+        },
+        article: article
+            ? {
+                  publishedTime: publishedTime
+                      ? publishedTime.toISOString()
+                      : undefined,
+                  authors: author ? [author] : undefined,
+                  tags: tags.length > 0 ? tags : undefined,
+              }
+            : undefined,
+        image: {
+            alt: title,
+        },
+    }}
+    twitter={{
+        card: "summary_large_image",
+        site: "@jainvaibhav671",
+        creator: "@jainvaibhav671",
+        title: fullTitle,
+        description,
+        image: imageUrl,
+        imageAlt: title,
+    }}
+    extend={{
+        link: [{ rel: "icon", href: "/favicon.ico" }],
+    }}
+/>

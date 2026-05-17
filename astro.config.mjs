@@ -16,6 +16,7 @@ import robotsTxt from "astro-robots-txt";
 // https://astro.build/config
 export default defineConfig({
   site: "https://example.com",
+  output: "server",
   integrations: [
     expressiveCode({
       themes: ["github-dark", "github-light"],
@@ -54,5 +55,9 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  adapter: vercel(),
+  adapter: vercel({
+    isr: {
+      expiration: 60 * 5,
+    },
+  }),
 });
