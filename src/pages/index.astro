@@ -1,9 +1,15 @@
 ---
+import { getCollection } from "astro:content";
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
+import FormattedDate from "../components/FormattedDate.astro";
 import Header from "../components/Header.astro";
 
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+
+const recentPosts = (await getCollection("blog"))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .slice(0, 3);
 ---
 
 <!doctype html>
@@ -14,59 +20,208 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
     <body>
         <Header />
         <main>
-            <h1>🧑‍🚀 Hello, Astronaut!</h1>
-            <p>
-                Welcome to the official <a href="https://astro.build/">Astro</a> blog
-                starter template. This template serves as a lightweight, minimally-styled
-                starting point for anyone looking to build a personal website, blog,
-                or portfolio with Astro.
-            </p>
-            <p>
-                This template comes with a few integrations already configured
-                in your
-                <code>astro.config.mjs</code> file. You can customize your setup with
-                <a href="https://astro.build/integrations">Astro Integrations</a
-                > to add tools like Tailwind, React, or Vue to your project.
-            </p>
-            <p>Here are a few ideas on how to get started with the template:</p>
-            <ul>
-                <li>Edit this page in <code>src/pages/index.astro</code></li>
-                <li>
-                    Edit the site header items in <code
-                        >src/components/Header.astro</code
-                    >
-                </li>
-                <li>
-                    Add your name to the footer in <code
-                        >src/components/Footer.astro</code
-                    >
-                </li>
-                <li>
-                    Check out the included blog posts in <code
-                        >src/content/blog/</code
-                    >
-                </li>
-                <li>
-                    Customize the blog post page layout in <code
-                        >src/layouts/BlogPost.astro</code
-                    >
-                </li>
-            </ul>
-            <p>
-                Have fun! If you get stuck, remember to
-                <a href="https://docs.astro.build/">read the docs</a>
-                or <a href="https://astro.build/chat">join us on Discord</a> to ask
-                questions.
-            </p>
-            <p>
-                Looking for a blog template with a bit more personality? Check
-                out
-                <a href="https://github.com/Charca/astro-blog-template"
-                    >astro-blog-template</a
-                >
-                by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-            </p>
+            <section class="hero">
+                <p class="eyebrow">Software Developer</p>
+                <h1>
+                    Hi, I'm <span class="accent">Vaibhav</span>.<br />
+                    Code, coffee, and the occasional ship date.
+                </h1>
+                <p class="lede">
+                    A developer focused on clean interfaces, fast tools, and
+                    thoughtful systems. Currently exploring the edges of the
+                    modern web.
+                </p>
+                <div class="cta-row">
+                    <a class="cta primary" href="/blog">Read the blog</a>
+                    <a class="cta secondary" href="/about">About me</a>
+                </div>
+            </section>
+
+            <section class="block">
+                <div class="block-head">
+                    <h2>Recent writing</h2>
+                    <a class="more" href="/blog">All posts →</a>
+                </div>
+                <ul class="post-list">
+                    {
+                        recentPosts.map((post) => (
+                            <li>
+                                <a href={`/blog/${post.id}/`}>
+                                    <span class="post-date">
+                                        <FormattedDate date={post.data.pubDate} />
+                                    </span>
+                                    <span class="post-title">{post.data.title}</span>
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </section>
         </main>
         <Footer />
     </body>
 </html>
+
+<style>
+    .hero {
+        padding: 3rem 0 4rem 0;
+        border-bottom: 1px solid rgb(var(--border));
+        margin-bottom: 3rem;
+    }
+
+    .eyebrow {
+        margin: 0 0 0.75rem 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgb(var(--accent));
+    }
+
+    .hero h1 {
+        margin: 0 0 1.25rem 0;
+        font-size: clamp(2.2rem, 5vw, 3.4rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .accent {
+        color: rgb(var(--accent));
+    }
+
+    .lede {
+        margin: 0 0 1.75rem 0;
+        max-width: 36rem;
+        font-size: 1.125rem;
+        color: rgb(var(--gray));
+    }
+
+    .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.7rem 1.25rem;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .cta:hover {
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+
+    .cta.primary {
+        background-color: rgb(var(--black));
+        color: rgb(var(--bg));
+        border: 1px solid rgb(var(--black));
+    }
+
+    .cta.primary:hover {
+        background-color: rgb(var(--accent));
+        border-color: rgb(var(--accent));
+        color: rgb(var(--surface));
+    }
+
+    .cta.secondary {
+        background-color: transparent;
+        color: rgb(var(--black));
+        border: 1px solid rgb(var(--border));
+    }
+
+    .cta.secondary:hover {
+        border-color: rgb(var(--black));
+        color: rgb(var(--accent));
+    }
+
+    .block {
+        margin-bottom: 3rem;
+    }
+
+    .block-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+    }
+
+    .block-head h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .more {
+        font-size: 0.9rem;
+        color: rgb(var(--gray));
+    }
+
+    .more:hover {
+        color: rgb(var(--accent));
+        text-decoration: none;
+    }
+
+    .post-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border-top: 1px solid rgb(var(--border));
+    }
+
+    .post-list li {
+        border-bottom: 1px solid rgb(var(--border));
+    }
+
+    .post-list a {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1rem 0;
+        color: rgb(var(--black));
+    }
+
+    .post-list a:hover {
+        text-decoration: none;
+    }
+
+    .post-list a:hover .post-title {
+        color: rgb(var(--accent));
+    }
+
+    .post-date {
+        flex-shrink: 0;
+        color: rgb(var(--gray));
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .post-title {
+        font-weight: 500;
+        text-align: right;
+        transition: color 0.15s ease;
+    }
+
+    @media (max-width: 640px) {
+        .hero {
+            padding: 2rem 0 3rem 0;
+        }
+
+        .post-list a {
+            flex-direction: column;
+            gap: 0.25rem;
+            align-items: flex-start;
+        }
+
+        .post-title {
+            text-align: left;
+        }
+    }
+</style>

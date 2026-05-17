@@ -4,7 +4,6 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 
-import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import vercel from "@astrojs/vercel";
 
@@ -19,12 +18,11 @@ export default defineConfig({
   site: "https://example.com",
   integrations: [
     expressiveCode({
-      themes: ["catppuccin-macchiato", "catppuccin-latte"],
+      themes: ["github-dark", "github-light"],
       tabWidth: 4,
     }),
     mdx(),
     sitemap(),
-    react(),
     unpluginFonts({}),
     robotsTxt(),
   ],

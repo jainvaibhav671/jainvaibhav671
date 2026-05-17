@@ -1,7 +1,233 @@
 /*
-  The CSS in this style tag is based off of Bear Blog's default CSS.
-  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
-  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
- */
+  Black & white theme with tangerine accent.
+  Variables follow the existing `rgb(var(--x))` / `rgba(var(--x), a)` pattern,
+  so they are stored as space-separated R G B triplets.
+*/
 
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --black: 10 10 10;
+  --gray: 115 115 115;
+  --gray-dark: 38 38 38;
+  --gray-light: 229 229 229;
+  --gray-lighter: 245 245 245;
+  --accent: 224 122 44;
+  --accent-soft: 224 122 44;
+  --bg: 250 250 250;
+  --surface: 255 255 255;
+  --border: 229 229 229;
+  --gray-gradient: rgb(var(--gray-lighter)), rgb(var(--bg) / 0);
+  --box-shadow:
+    0 2px 6px rgba(var(--black), 0.06),
+    0 8px 24px rgba(var(--black), 0.08);
+
+  color-scheme: light;
+}
+
+html.dark {
+  --black: 245 245 245;
+  --gray: 163 163 163;
+  --gray-dark: 229 229 229;
+  --gray-light: 38 38 38;
+  --gray-lighter: 23 23 23;
+  --accent: 232 138 64;
+  --accent-soft: 232 138 64;
+  --bg: 10 10 10;
+  --surface: 20 20 20;
+  --border: 38 38 38;
+  --gray-gradient: rgb(var(--gray-lighter)), rgb(var(--bg) / 0);
+  --box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    0 8px 24px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
+
+@theme {
+  --color-bg: rgb(var(--bg));
+  --color-surface: rgb(var(--surface));
+  --color-fg: rgb(var(--black));
+  --color-accent: rgb(var(--accent));
+  --color-muted: rgb(var(--gray));
+  --color-border: rgb(var(--border));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: rgb(var(--bg));
+  color: rgb(var(--black));
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-atkinson), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+  text-align: left;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+main {
+  width: 720px;
+  max-width: calc(100% - 2em);
+  margin: 0 auto;
+  padding: 3em 1em;
+  flex: 1 0 auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0 0 0.5rem 0;
+  color: rgb(var(--black));
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 2.488em;
+}
+
+h2 {
+  font-size: 2.074em;
+}
+
+h3 {
+  font-size: 1.728em;
+}
+
+h4 {
+  font-size: 1.44em;
+}
+
+h5 {
+  font-size: 1.2em;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+p {
+  margin-bottom: 1em;
+}
+
+a {
+  color: rgb(var(--accent));
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+input {
+  font-size: 16px;
+}
+
+table {
+  width: 100%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid rgb(var(--border));
+}
+
+code {
+  padding: 0.15em 0.4em;
+  background-color: rgb(var(--gray-lighter));
+  color: rgb(var(--black));
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+pre {
+  padding: 1.25em;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1.5em 0;
+}
+
+pre > code {
+  all: unset;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+blockquote {
+  border-left: 3px solid rgb(var(--accent));
+  padding: 0 0 0 1.25em;
+  margin: 1.5em 0;
+  font-size: 1.05em;
+  color: rgb(var(--gray-dark));
+  font-style: italic;
+}
+
+::selection {
+  background-color: rgb(var(--accent) / 0.35);
+  color: rgb(var(--black));
+}
+
+@media (max-width: 720px) {
+  body {
+    font-size: 17px;
+  }
+
+  main {
+    padding: 1.5em 1em;
+  }
+
+  h1 {
+    font-size: 2em;
+  }
+
+  h2 {
+    font-size: 1.6em;
+  }
+
+  h3 {
+    font-size: 1.35em;
+  }
+}
+
+/* Theme toggle icons inherit currentColor for theming */
+astro-theme-toggle svg {
+  stroke: currentColor;
+}
